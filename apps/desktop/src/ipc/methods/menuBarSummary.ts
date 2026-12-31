@@ -38,7 +38,13 @@ export const installMenuBarSummary = Effect.fn("desktop.ipc.installMenuBarSummar
   const shown = new WeakSet<Electron.BrowserWindow>();
   const updateTitle = () => {
     if (tray === null || tray.isDestroyed()) return;
-    tray.setTitle(menuBarTitle(summary.projects ?? [], unseenFinished.size));
+    const suffix =
+      summary.robloxStatus === "paused"
+        ? " · Roblox paused"
+        : summary.robloxStatus === "running"
+          ? " · Roblox running"
+          : "";
+    tray.setTitle(menuBarTitle(summary.projects ?? [], unseenFinished.size) + suffix);
   };
 
   const closePanel = () => {
@@ -163,7 +169,11 @@ export const installMenuBarSummary = Effect.fn("desktop.ipc.installMenuBarSummar
       const name = menuBarPanelAction(action.pathname);
       if (name === null) return;
       closePanel();
-      void runPromise(desktopWindow.dispatchMenuAction(name).pipe(Effect.ignore));
+      const dispatch =
+        name === "run-roblox-afk" || name === "stop-roblox-afk"
+          ? desktopWindow.dispatchMenuAction(name, { reveal: false })
+          : desktopWindow.dispatchMenuAction(name);
+      void runPromise(dispatch.pipe(Effect.ignore));
     });
     loadPanel(window);
   };

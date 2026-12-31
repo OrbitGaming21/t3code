@@ -1,3 +1,4 @@
+import { runRoblox, stopRoblox, useRobloxStatus } from "./games/robloxSequence";
 import { bottomBarHeight } from "./usage/UsageDisplaySettings";
 import { UsageOverviewFooter } from "./usage/UsageOverview";
 import { useAtomValue } from "@effect/atom-react";
@@ -304,6 +305,15 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
     registerNavigationHistoryCommands(router),
     registerWorkspaceFocusCommands(router),
     registerPullRequestsEscapeCommand(router),
+    window.desktopBridge?.robloxAfk?.onStatus((status) => useRobloxStatus.setState(status)) ??
+      (() => {}),
+    registerMenuAction(
+      "open-minecraft-mods",
+      () => void router.navigate({ to: "/minecraft-mods" }),
+    ),
+    registerMenuAction("open-roblox-afk", () => void router.navigate({ to: "/roblox-afk" })),
+    registerMenuAction("run-roblox-afk", runRoblox),
+    registerMenuAction("stop-roblox-afk", stopRoblox),
     registerMenuAction("open-settings", () => {
       if (!/^\/settings(\/|$)/.test(router.state.location.pathname))
         void router.navigate({ to: "/settings" });

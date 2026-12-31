@@ -1,3 +1,4 @@
+import { useRobloxStatus } from "../games/robloxSequence";
 import { GamesBar } from "../games/GamesBar";
 import { UsageDisplaySettingsMenu } from "./UsageDisplaySettings";
 import { cn } from "../../lib/utils";
@@ -239,7 +240,9 @@ function EnvironmentOverview({
   const projects = useAtomValue(
     isElectron && compact ? menuBarProjectsAtom : noMenuBarProjectsAtom,
   );
+  const robloxStatus = useRobloxStatus();
   const menuBarSummary = JSON.stringify({
+    robloxStatus,
     projects: projects.map((project) => {
       const duration = menuBarProjectDuration(project, nowMs);
       return {

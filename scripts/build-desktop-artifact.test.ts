@@ -509,6 +509,10 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
       );
       assert.equal(config.productName, "T3 Code (Usage Build)");
+      assert.include(config.mac as Record<string, unknown>, {
+        identity: "-",
+        hardenedRuntime: false,
+      });
       assert.isNull(config.publish);
       assert.includeDeepMembers(config.extraResources as unknown[], [
         { from: "/checkout/.t3/local-updates/local-updates.json", to: "local-updates.json" },

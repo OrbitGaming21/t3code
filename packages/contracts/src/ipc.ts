@@ -1040,7 +1040,21 @@ export type DesktopMediaRead = typeof DesktopMediaReadSchema.Type;
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+const RobloxAfkStatus = Schema.Literals([
+  "stopped",
+  "running",
+  "paused",
+  "permission",
+  "failed",
+  "busy",
+  "missing",
+  "starting",
+  "invalid",
+]);
+export type RobloxAfkStatus = typeof RobloxAfkStatus.Type;
+
 export const DesktopMenuBarSummarySchema = Schema.Struct({
+  robloxStatus: Schema.optionalKey(RobloxAfkStatus),
   projects: Schema.optionalKey(
     Schema.Array(
       Schema.Struct({
@@ -1086,7 +1100,64 @@ export type DesktopDictationEvent =
   | { readonly type: "partial" | "final"; readonly text: string }
   | { readonly type: "error"; readonly message: string };
 
+export const ROBLOX_KEYS = {
+  "W · Forward": 13,
+  "D · Right": 2,
+  "A · Left": 0,
+  "S · Backward": 1,
+  "Space · Jump": 49,
+  "↑ Up": 126,
+  "↓ Down": 125,
+  "← Left": 123,
+  "→ Right": 124,
+  B: 11,
+  C: 8,
+  E: 14,
+  F: 3,
+  G: 5,
+  H: 4,
+  I: 34,
+  J: 38,
+  K: 40,
+  L: 37,
+  M: 46,
+  N: 45,
+  O: 31,
+  P: 35,
+  Q: 12,
+  R: 15,
+  T: 17,
+  U: 32,
+  V: 9,
+  X: 7,
+  Y: 16,
+  Z: 6,
+  "0": 29,
+  "1": 18,
+  "2": 19,
+  "3": 20,
+  "4": 21,
+  "5": 23,
+  "6": 22,
+  "7": 26,
+  "8": 28,
+  "9": 25,
+} as const;
+export const RobloxStep = Schema.Struct({
+  key: Schema.Literals(Object.values(ROBLOX_KEYS)),
+  hold: Schema.Number.check(Schema.isBetween({ minimum: 0.05, maximum: 600 })),
+  wait: Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 600 })),
+});
+export const RobloxSequence = Schema.Array(RobloxStep).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(64),
+);
 export interface DesktopBridge {
+  robloxAfk?: {
+    start: (steps: typeof RobloxSequence.Type) => Promise<void>;
+    stop: () => Promise<void>;
+    onStatus: (listener: (status: RobloxAfkStatus) => void) => () => void;
+  };
   getAppBranding: () => DesktopAppBranding | null;
   getRelayTelemetryEnabled: () => boolean;
   getPathForFile: (file: File) => string;

@@ -242,6 +242,13 @@ it.effect(
         );
         expect(window.isDestroyed()).toBe(true);
         expect(native.dispatch).toHaveBeenCalledWith("open-usage-settings");
+        tray.emit("click");
+        windows[1]!.webContents.emit(
+          "will-navigate",
+          { preventDefault },
+          "https://t3-menu.invalid/run-roblox-afk",
+        );
+        expect(native.dispatch).toHaveBeenCalledWith("run-roblox-afk", { reveal: false });
       });
     }),
 );

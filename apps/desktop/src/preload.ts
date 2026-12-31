@@ -1,5 +1,6 @@
 import type {
   DesktopBridge,
+  RobloxAfkStatus,
   DesktopPreviewAnnotationVoiceEvent,
   DesktopPreviewOpenLinkEvent,
   DesktopPreviewPointerEvent,
@@ -110,6 +111,16 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ? {
         showSystemNotification: (notification) =>
           ipcRenderer.invoke(IpcChannels.SHOW_SYSTEM_NOTIFICATION_CHANNEL, notification),
+        robloxAfk: {
+          start: (steps) => ipcRenderer.invoke(IpcChannels.ROBLOX_START_CHANNEL, steps),
+          stop: () => ipcRenderer.invoke(IpcChannels.ROBLOX_STOP_CHANNEL),
+          onStatus: (listener) => {
+            const handler = (_event: Electron.IpcRendererEvent, status: RobloxAfkStatus) =>
+              listener(status);
+            ipcRenderer.on(IpcChannels.ROBLOX_STATUS_CHANNEL, handler);
+            return () => ipcRenderer.removeListener(IpcChannels.ROBLOX_STATUS_CHANNEL, handler);
+          },
+        } satisfies NonNullable<DesktopBridge["robloxAfk"]>,
         dictation: {
           start: (input) => ipcRenderer.invoke(IpcChannels.DICTATION_START_CHANNEL, input),
           stop: (input) => ipcRenderer.invoke(IpcChannels.DICTATION_STOP_CHANNEL, input),

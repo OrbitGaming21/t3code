@@ -14,7 +14,7 @@ const updateDirectory = NodePath.join(root, ".t3", "local-updates");
 
 export function isLocalBuildInput(file: string) {
   return (
-    /^(apps\/(desktop|server|web)\/|packages\/|scripts\/|package\.json$|pnpm-(lock|workspace)\.yaml$|tsconfig\.base\.json$)/.test(
+    /^(apps\/(desktop|server|web)\/|native\/mac-roblox-afk\/|packages\/|scripts\/|package\.json$|pnpm-(lock|workspace)\.yaml$|tsconfig\.base\.json$)/.test(
       file,
     ) &&
     !/(^|\/)(node_modules|dist|dist-electron|target|\.generated|\.git)\//.test(file) &&

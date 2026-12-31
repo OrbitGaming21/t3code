@@ -1116,8 +1116,9 @@ export const LINUX_CAPTURE_EXTRA_RESOURCES = [
     filter: gnomeCaptureBundle.files,
   },
 ] as const;
-export const MAC_DICTATION_EXTRA_RESOURCES = [
+export const MAC_HELPER_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/dictation", to: "dictation" },
+  { from: "apps/desktop/prod-resources/roblox-afk", to: "roblox-afk" },
 ] as const;
 export const LINUX_BROWSER_SECRET_EXTRA_RESOURCES = [
   { from: "apps/desktop/prod-resources/browser-secret", to: "browser-secret" },
@@ -2434,7 +2435,8 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
   }
 });
 
-export const stageMacDictation = Effect.fn("stageMacDictation")(function* (input: {
+export const stageMacHelper = Effect.fn("stageMacHelper")(function* (input: {
+  readonly name: "dictation" | "roblox-afk";
   readonly repoRoot: string;
   readonly stageResourcesDir: string;
   readonly arch: typeof BuildArch.Type;
@@ -2442,9 +2444,9 @@ export const stageMacDictation = Effect.fn("stageMacDictation")(function* (input
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const source = path.join(input.repoRoot, "native/mac-dictation/main.swift");
-  const destinationDirectory = path.join(input.stageResourcesDir, "dictation");
-  const destinationPath = path.join(destinationDirectory, "t3-dictation");
+  const source = path.join(input.repoRoot, `native/mac-${input.name}/main.swift`);
+  const destinationDirectory = path.join(input.stageResourcesDir, input.name);
+  const destinationPath = path.join(destinationDirectory, `t3-${input.name}`);
   yield* fs.remove(destinationDirectory, { recursive: true, force: true }).pipe(Effect.ignore);
   yield* fs.makeDirectory(destinationDirectory, { recursive: true });
   const archs =
@@ -2453,7 +2455,7 @@ export const stageMacDictation = Effect.fn("stageMacDictation")(function* (input
       : [input.arch === "arm64" ? "arm64" : "x86_64"];
   const built: string[] = [];
   for (const arch of archs) {
-    const output = path.join(destinationDirectory, `t3-dictation-${arch}`);
+    const output = path.join(destinationDirectory, `t3-${input.name}-${arch}`);
     yield* runCommand(
       ChildProcess.make("xcrun", [
         "swiftc",
@@ -2466,12 +2468,12 @@ export const stageMacDictation = Effect.fn("stageMacDictation")(function* (input
         "-o",
         output,
       ]),
-      { label: `swiftc mac dictation (${arch})`, verbose: input.verbose },
+      { label: `swiftc mac ${input.name} (${arch})`, verbose: input.verbose },
     );
     built.push(output);
   }
   yield* runCommand(ChildProcess.make("lipo", ["-create", ...built, "-output", destinationPath]), {
-    label: "lipo mac dictation",
+    label: `lipo mac ${input.name}`,
     verbose: input.verbose,
   });
   for (const file of built) yield* fs.remove(file);
@@ -2858,7 +2860,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...((platform === "mac" || platform === "win") && Option.isSome(localUpdateConfig)
         ? [{ from: localUpdateConfig.value, to: "local-updates.json" }]
         : []),
-      ...(platform === "mac" ? MAC_DICTATION_EXTRA_RESOURCES : []),
+      ...(platform === "mac" ? MAC_HELPER_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
@@ -2930,7 +2932,12 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
           role: "Viewer",
         },
       ],
-      ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
+      // Without a bundle signature, macOS can attribute helper permissions to the Electron executable path.
+      ...(signed
+        ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") }
+        : Option.isSome(localUpdateConfig)
+          ? { identity: "-", hardenedRuntime: false }
+          : {}),
       ...(macPasskeySigning
         ? {
             entitlements: macPasskeySigning.entitlementsPath,
@@ -3838,12 +3845,14 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     verbose: options.verbose,
   });
   if (options.platform === "mac") {
-    yield* stageMacDictation({
-      repoRoot,
-      stageResourcesDir,
-      arch: options.arch,
-      verbose: options.verbose,
-    });
+    for (const name of ["dictation", "roblox-afk"] as const)
+      yield* stageMacHelper({
+        name,
+        repoRoot,
+        stageResourcesDir,
+        arch: options.arch,
+        verbose: options.verbose,
+      });
   }
   if (options.platform === "linux") {
     for (const backend of ["kde", "hyprland"] as const)

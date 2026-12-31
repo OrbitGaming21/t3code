@@ -1,3 +1,6 @@
+export const ROBLOX_START_CHANNEL = "desktop:roblox-start";
+export const ROBLOX_STOP_CHANNEL = "desktop:roblox-stop";
+export const ROBLOX_STATUS_CHANNEL = "desktop:roblox-status";
 export const SET_MENU_BAR_SUMMARY_CHANNEL = "desktop:set-menu-bar-summary";
 export const DICTATION_START_CHANNEL = "desktop:dictation-start";
 export const DICTATION_STOP_CHANNEL = "desktop:dictation-stop";

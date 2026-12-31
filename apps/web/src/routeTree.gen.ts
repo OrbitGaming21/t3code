@@ -21,6 +21,7 @@ import { Route as ProjectsProjectKeyRouteImport } from './routes/projects.$proje
 import { Route as ChatUsageRouteImport } from './routes/_chat.usage'
 import { Route as ChatSettingsRouteImport } from './routes/_chat.settings'
 import { Route as ChatScheduledTasksRouteImport } from './routes/_chat.scheduled-tasks'
+import { Route as ChatRobloxAfkRouteImport } from './routes/_chat.roblox-afk'
 import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-requests'
 import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatMinecraftModsRouteImport } from './routes/_chat.minecraft-mods'
@@ -112,6 +113,11 @@ const ChatSettingsRoute = ChatSettingsRouteImport.update({
 const ChatScheduledTasksRoute = ChatScheduledTasksRouteImport.update({
   id: '/scheduled-tasks',
   path: '/scheduled-tasks',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatRobloxAfkRoute = ChatRobloxAfkRouteImport.update({
+  id: '/roblox-afk',
+  path: '/roblox-afk',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatPullRequestsRoute = ChatPullRequestsRouteImport.update({
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/minecraft-mods': typeof ChatMinecraftModsRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
+  '/roblox-afk': typeof ChatRobloxAfkRoute
   '/scheduled-tasks': typeof ChatScheduledTasksRoute
   '/settings': typeof ChatSettingsRouteWithChildren
   '/usage': typeof ChatUsageRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/minecraft-mods': typeof ChatMinecraftModsRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
+  '/roblox-afk': typeof ChatRobloxAfkRoute
   '/scheduled-tasks': typeof ChatScheduledTasksRoute
   '/settings': typeof ChatSettingsRouteWithChildren
   '/usage': typeof ChatUsageRoute
@@ -390,6 +398,7 @@ export interface FileRoutesById {
   '/_chat/minecraft-mods': typeof ChatMinecraftModsRoute
   '/_chat/new': typeof ChatNewRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
+  '/_chat/roblox-afk': typeof ChatRobloxAfkRoute
   '/_chat/scheduled-tasks': typeof ChatScheduledTasksRoute
   '/_chat/settings': typeof ChatSettingsRouteWithChildren
   '/_chat/usage': typeof ChatUsageRoute
@@ -439,6 +448,7 @@ export interface FileRouteTypes {
     | '/minecraft-mods'
     | '/new'
     | '/pull-requests'
+    | '/roblox-afk'
     | '/scheduled-tasks'
     | '/settings'
     | '/usage'
@@ -484,6 +494,7 @@ export interface FileRouteTypes {
     | '/minecraft-mods'
     | '/new'
     | '/pull-requests'
+    | '/roblox-afk'
     | '/scheduled-tasks'
     | '/settings'
     | '/usage'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/_chat/minecraft-mods'
     | '/_chat/new'
     | '/_chat/pull-requests'
+    | '/_chat/roblox-afk'
     | '/_chat/scheduled-tasks'
     | '/_chat/settings'
     | '/_chat/usage'
@@ -664,6 +676,13 @@ declare module '@tanstack/react-router' {
       path: '/scheduled-tasks'
       fullPath: '/scheduled-tasks'
       preLoaderRoute: typeof ChatScheduledTasksRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/roblox-afk': {
+      id: '/_chat/roblox-afk'
+      path: '/roblox-afk'
+      fullPath: '/roblox-afk'
+      preLoaderRoute: typeof ChatRobloxAfkRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/pull-requests': {
@@ -968,6 +987,7 @@ interface ChatRouteChildren {
   ChatMinecraftModsRoute: typeof ChatMinecraftModsRoute
   ChatNewRoute: typeof ChatNewRoute
   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
+  ChatRobloxAfkRoute: typeof ChatRobloxAfkRoute
   ChatScheduledTasksRoute: typeof ChatScheduledTasksRoute
   ChatSettingsRoute: typeof ChatSettingsRouteWithChildren
   ChatUsageRoute: typeof ChatUsageRoute
@@ -980,6 +1000,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatMinecraftModsRoute: ChatMinecraftModsRoute,
   ChatNewRoute: ChatNewRoute,
   ChatPullRequestsRoute: ChatPullRequestsRoute,
+  ChatRobloxAfkRoute: ChatRobloxAfkRoute,
   ChatScheduledTasksRoute: ChatScheduledTasksRoute,
   ChatSettingsRoute: ChatSettingsRouteWithChildren,
   ChatUsageRoute: ChatUsageRoute,

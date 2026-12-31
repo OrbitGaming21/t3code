@@ -18,6 +18,10 @@ const escapeHtml = (value: string) =>
 
 const PANEL_ACTIONS = new Set([
   "open-app",
+  "open-minecraft-mods",
+  "open-roblox-afk",
+  "run-roblox-afk",
+  "stop-roblox-afk",
   "open-usage",
   "open-scheduled-tasks",
   "open-usage-settings",
@@ -151,6 +155,24 @@ export function menuBarPanelHtml(
     limits || stats
       ? `<section aria-label="Usage"><h2>Usage</h2>${limits}${stats ? `<div class="card list stats">${stats}</div>` : ""}</section>`
       : "";
+  const status = summary.robloxStatus ?? "stopped";
+  const active = status === "running" || status === "paused" || status === "starting";
+  const label = {
+    running: "Running",
+    paused: "Paused · Focus Roblox",
+    starting: "Starting…",
+    stopped: "Edit sequence",
+    missing: "Open Roblox Player",
+    permission: "Allow Accessibility",
+    failed: "Could not start",
+    busy: "Already running",
+    invalid: "Check step timing",
+  }[status];
+  const games = `<div class="card games">
+    <a href="https://t3-menu.invalid/open-minecraft-mods">Minecraft mods ↗</a>
+    <div><a href="https://t3-menu.invalid/open-roblox-afk">Roblox AFK script<span class="sub">${label}</span></a>
+    <a class="control" href="https://t3-menu.invalid/${active ? "stop" : "run"}-roblox-afk">${active ? "Stop" : "Run"}</a></div>
+  </div>`;
   return `<!doctype html>
 <html lang="en" data-theme="${summary.theme ?? "system"}">
 <head>
@@ -171,6 +193,12 @@ h1 { margin: 0; font-size: var(--title); font-weight: 650; }
 .environment { min-width: 0; flex: 1; color: var(--muted); font-size: var(--small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .icon { flex-shrink: 0; color: var(--muted); font-size: var(--small); padding: 2px 4px; border-radius: 4px; }
 .icon:hover { color: var(--text); background: var(--track); }
+.games a { display: block; padding: 6px var(--pad); border-radius: 6px; font-weight: 600; }
+.games a:hover { background: var(--track); }
+.games div { display: flex; align-items: center; border-top: 1px solid var(--border); }
+.games div a:first-child { flex: 1; }
+.games .sub { display: block; font-weight: 400; }
+.games .control { margin-right: var(--pad); color: var(--accent); background: var(--track); }
 main { display: flex; flex-direction: column; gap: var(--gap); }
 section { display: flex; flex-direction: column; gap: calc(var(--gap) * 0.75); }
 h2 { margin: 0; color: var(--muted); font-size: var(--small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -213,6 +241,6 @@ a.card:hover, .list > a:hover { border-color: var(--accent); }
 </head>
 <body>
 <header><h1>T3 Code</h1><span class="environment">${escapeHtml(summary.environmentLabel ?? "")}</span><a class="icon" aria-label="Usage display settings" title="Display settings" href="https://t3-menu.invalid/open-usage-settings">⚙</a><a class="icon" href="https://t3-menu.invalid/open-app" title="Open T3 Code">Open ↗</a></header>
-<main>${projectContent}${usageContent}</main>
+<main>${games}${projectContent}${usageContent}</main>
 </body></html>`;
 }

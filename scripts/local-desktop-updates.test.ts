@@ -15,6 +15,7 @@ import {
 it("watches shipped app sources and excludes build output, docs, and test edits", () => {
   expect(isLocalBuildInput("apps/desktop/src/updates/localInstaller.ts")).toBe(true);
   expect(isLocalBuildInput("apps/web/src/index.css")).toBe(true);
+  expect(isLocalBuildInput("native/mac-roblox-afk/main.swift")).toBe(true);
   expect(isLocalBuildInput("packages/contracts/src/ipc.ts")).toBe(true);
   for (const file of [
     ".t3/local-updates/latest.json",

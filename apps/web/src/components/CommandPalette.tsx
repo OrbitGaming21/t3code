@@ -1,3 +1,4 @@
+import { GAME_FEATURES } from "./games/gameFeatures";
 import { RepositoryCollaboratorsField } from "./RepositoryCollaboratorsField";
 import { ThreadContextDragGhost } from "./chat/ThreadContextDragGhost";
 import { threadPullRequestLinkMode } from "@t3tools/client-runtime/thread-pull-request-compatibility";
@@ -58,7 +59,6 @@ import {
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
-  BlocksIcon,
   CalendarClockIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -1679,16 +1679,18 @@ function OpenCommandPaletteDialog(props: {
     },
   });
 
-  actionItems.push({
-    kind: "action",
-    value: "action:minecraft-mods",
-    searchTerms: ["minecraft", "mods", "lunar", "install", "fabric", "modrinth"],
-    title: "Open Minecraft mods",
-    icon: <BlocksIcon className={ITEM_ICON_CLASS} />,
-    run: async () => {
-      await navigate({ to: "/minecraft-mods" });
-    },
-  });
+  for (const { to, title, icon: Icon, searchTerms } of GAME_FEATURES) {
+    actionItems.push({
+      kind: "action",
+      value: `action:${to.slice(1)}`,
+      searchTerms: [...searchTerms],
+      title: `Open ${title}`,
+      icon: <Icon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to });
+      },
+    });
+  }
 
   actionItems.push({
     kind: "action",

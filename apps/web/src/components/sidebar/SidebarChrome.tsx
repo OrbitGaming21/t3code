@@ -1,8 +1,8 @@
+import { GAME_FEATURES } from "../games/gameFeatures";
 import { UsageOverviewMenu } from "../usage/UsageOverview";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
-  BlocksIcon,
   CalendarClockIcon,
   ChartNoAxesColumnIcon,
   ChevronDownIcon,
@@ -233,11 +233,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigate({ to: "/scheduled-tasks" });
   };
 
-  const handleMinecraftModsClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/minecraft-mods" });
-  };
-
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
@@ -270,13 +265,19 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               label="Scheduled tasks"
               onClick={handleScheduledTasksClick}
             />
-            {gamesBarShown ? null : (
-              <SidebarUtilityItem
-                icon={<BlocksIcon />}
-                label="Minecraft mods"
-                onClick={handleMinecraftModsClick}
-              />
-            )}
+            {gamesBarShown
+              ? null
+              : GAME_FEATURES.map(({ to, title, icon: Icon }) => (
+                  <SidebarUtilityItem
+                    key={to}
+                    icon={<Icon />}
+                    label={title}
+                    onClick={() => {
+                      closeMobileSidebar();
+                      void navigate({ to });
+                    }}
+                  />
+                ))}
           </ul>
         </SidebarMenuItem>
       )}

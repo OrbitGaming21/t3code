@@ -1,16 +1,17 @@
 import { useNavigate, type AnyRouter } from "@tanstack/react-router";
 
+import { GAME_FEATURES } from "../games/gameFeatures";
 import { GUEST_PAGE_PATH } from "../../guestPage";
 import { withoutAssistantCitationHash } from "../../lib/assistantCitationNavigation";
 
-/** Settings, Usage, Scheduled tasks, and Minecraft mods open as modals over the last main-app view. */
+/** Settings, Usage, Scheduled tasks, and games open as modals over the last main-app view. */
 export function isAppModalPage(pathname: string) {
   return (
     pathname === "/settings" ||
     pathname.startsWith("/settings/") ||
     pathname === "/usage" ||
     pathname === "/scheduled-tasks" ||
-    pathname === "/minecraft-mods"
+    GAME_FEATURES.some(({ to }) => pathname === to)
   );
 }
 

@@ -103,6 +103,23 @@ describe("menu bar panel", () => {
     );
     expect(hrefs).toContain("open-thread/env%2F1/thread%201");
     expect(hrefs).toContain("open-app");
+    expect(hrefs).toContain("open-minecraft-mods");
+    expect(hrefs).toContain("open-roblox-afk");
+    expect(hrefs).toContain("run-roblox-afk");
+    for (const robloxStatus of ["running", "paused"] as const) {
+      const panel = menuBarPanelHtml({ items: [], robloxStatus });
+      expect(panel).toContain("t3-menu.invalid/stop-roblox-afk");
+      expect(panel).not.toContain("t3-menu.invalid/run-roblox-afk");
+    }
+    for (const name of [
+      "run-roblox-afk",
+      "stop-roblox-afk",
+      "open-roblox-afk",
+      "open-minecraft-mods",
+    ]) {
+      expect(menuBarPanelAction("/" + name)).toBe(name);
+    }
+    expect(menuBarPanelAction("/run-roblox-afk/custom")).toBeNull();
 
     const pathname = new URL("https://t3-menu.invalid/open-thread/env%2F1/thread%201").pathname;
     expect(menuBarPanelAction(pathname)).toBe("open-thread:env%2F1/thread%201");

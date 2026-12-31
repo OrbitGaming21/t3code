@@ -1,18 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { BlocksIcon } from "lucide-react";
+import { GAME_FEATURES } from "./gameFeatures";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 export const GAMES_BAR_HEIGHT = 48;
-
-const GAME_FEATURES = [
-  {
-    to: "/minecraft-mods",
-    title: "Minecraft mods",
-    detail: "Install and manage mods in Lunar Client",
-    icon: BlocksIcon,
-  },
-] as const;
 
 export function GamesBar() {
   return (
@@ -26,7 +17,7 @@ export function GamesBar() {
             render={
               <Link
                 to={to}
-                className="flex w-72 shrink-0 items-center gap-3 border-r border-border bg-card px-4 text-card-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="flex w-1/2 min-w-48 max-w-72 shrink-0 items-center gap-3 border-r border-border bg-card px-4 text-card-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               />
             }
           >
